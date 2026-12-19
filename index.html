@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Palm – Food &amp; Brunch Menu</title>
-<meta name="claude:search" content="The Palm menu: savoury food, brunch, pancakes and waffles, drinks, and birthday packages.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
@@ -109,7 +108,6 @@ footer{text-align:center;margin-top:28px;color:var(--moss);font-size:.95rem}
 <p class="sub">🕗 Tous les jours : 08h – 23h</p>
 <p class="sub">📍 Djenane El Bey, Annaba</p>
 <p class="sub">📞 054 963 03 91.</p>
-    <button type="button" class="motion" id="motionBtn" hidden>Turn on motion</button>
   </header>
 
   <div role="tablist" aria-label="Menu sections">
@@ -320,7 +318,7 @@ footer{text-align:center;margin-top:28px;color:var(--moss);font-size:.95rem}
 
   function drawFrond(f,t){
     var n=26,seg=f.len/n,x=f.x,y=f.y,a=f.a;
-    var sway=reduce?0:Math.sin(t*.0009+f.ph)*.006+gust*Math.sin(t*.003+f.ph)*.008;
+    var sway=reduce?0:Math.sin(t*.00055+f.ph)*.0035+gust*Math.sin(t*.0018+f.ph)*.004;
     ctx.strokeStyle='rgba('+f.col+','+f.alpha+')';
     ctx.lineCap='round';
     for(var i=0;i<n;i++){
@@ -390,10 +388,10 @@ footer{text-align:center;margin-top:28px;color:var(--moss);font-size:.95rem}
   }
 
   function frame(t){
-    mouse.x+=(mouse.tx-mouse.x)*.12;
-    mouse.y+=(mouse.ty-mouse.y)*.12;
-    gust*=.97;
-    tilt+=(tiltT-tilt)*.035;gAng=Math.PI/2-tilt*.5;
+    mouse.x+=(mouse.tx-mouse.x)*.055;
+    mouse.y+=(mouse.ty-mouse.y)*.055;
+    gust*=.985;
+    tilt+=(tiltT-tilt)*.018;gAng=Math.PI/2-tilt*.5;
     ctx.clearRect(0,0,W,H);
     for(var i=0;i<fronds.length;i++)drawFrond(fronds[i],t);
     for(var r=ripples.length-1;r>=0;r--){
@@ -423,43 +421,6 @@ footer{text-align:center;margin-top:28px;color:var(--moss);font-size:.95rem}
     if(!reduce){gust=1;ripples.push({x:e.clientX,y:e.clientY,r:6,a:.8});}
   });
   window.addEventListener('resize',function(){build();if(reduce)still()});
-
-  // Phone motion: tilt leans the fronds, a shake sends a gust
-  var motionOn=false,gotEvt=false,lastShake=0;
-  function onOrient(e){
-    if(e.gamma==null)return;
-    gotEvt=true;var gm=e.gamma;if(Math.abs(gm)<3)gm=0;tiltT=Math.max(-1,Math.min(1,gm/40));
-  }
-  function onMotion(e){
-    var g=e.accelerationIncludingGravity;if(!g)return;
-    var m=Math.abs(g.x||0)+Math.abs(g.y||0)+Math.abs(g.z||0);
-    if(lastM!==null&&Math.abs(m-lastM)>22&&performance.now()-lastShake>900){lastShake=performance.now();gust=Math.min(.8,gust+.5);}
-    lastM=m;
-  }
-  function startMotion(){
-    if(motionOn||reduce)return;motionOn=true;
-    window.addEventListener('deviceorientation',onOrient);
-    window.addEventListener('devicemotion',onMotion);
-  }
-  var DO=window.DeviceOrientationEvent;
-  var btn=document.getElementById('motionBtn'),hint=document.getElementById('hint');
-  function checkSensors(){
-    setTimeout(function(){
-      if(!gotEvt)hint.textContent='Motion sensors are blocked here. Open this page directly in your phone browser to use tilt.';
-    },2000);
-  }
-  function enableMotion(){
-    btn.hidden=true;
-    if(DO&&typeof DO.requestPermission==='function'){
-      DO.requestPermission().then(function(s){
-        if(s==='granted'){startMotion();checkSensors();hint.textContent='Motion is on. Tilt your phone gently.';}
-        else hint.textContent='Motion access was denied. Allow it in your browser settings to use tilt.';
-      }).catch(function(){hint.textContent='Motion access is blocked here. Open this page directly in Safari.';});
-    }else{startMotion();checkSensors();hint.textContent='Motion is on. Tilt your phone gently.';}
-  }
-  if(DO&&('ontouchstart' in window||navigator.maxTouchPoints>0)){
-    btn.hidden=false;btn.addEventListener('click',enableMotion);
-  }
 
   build();
   if(reduce)still();else requestAnimationFrame(frame);
