@@ -73,6 +73,11 @@ h1{
 .panel.pop{animation:pop .35s ease}
 @keyframes pop{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
 footer{text-align:center;margin-top:28px;color:var(--moss);font-size:.95rem}
+.music-toggle{position:fixed;top:14px;right:14px;z-index:8;width:48px;height:48px;padding:0;display:grid;place-items:center;border:2px solid var(--forest);border-radius:50%;background:rgba(255,255,255,.88);color:var(--forest);cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 22px rgba(44,74,46,.16);transition:transform .22s ease,background .22s ease,color .22s ease,box-shadow .22s ease}
+.music-toggle:hover{background:var(--white);transform:translateY(-2px);box-shadow:0 10px 26px rgba(44,74,46,.20)}
+.music-toggle:active{transform:scale(.92)}
+.music-toggle[aria-pressed=true]{background:var(--forest);color:var(--white);box-shadow:0 8px 24px rgba(44,74,46,.28)}
+.music-toggle svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){.panel.pop{animation:none}[role=tab]{transition:none}}
 .menu-category{margin:20px 0 6px;padding-bottom:8px;border-bottom:2px solid rgba(44,74,46,.24);font-family:"Fraunces",Georgia,serif;font-size:1.55rem}
 .menu-category:first-child{margin-top:8px}
@@ -100,6 +105,9 @@ footer{text-align:center;margin-top:28px;color:var(--moss);font-size:.95rem}
 <canvas id="shore" aria-hidden="true"></canvas>
 <canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="confetti" aria-hidden="true"></canvas>
+<button type="button" class="music-toggle" id="musicToggle" aria-label="Play soothing background music" aria-pressed="false" title="Play soothing background music">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5l4.5 4V5Z"/><path d="M16.5 16.5 21 12"/><path d="M21 16.5 16.5 12"/></svg>
+</button>
 <main>
   <header>
     <h1>The Palm</h1>
@@ -207,6 +215,35 @@ footer{text-align:center;margin-top:28px;color:var(--moss);font-size:.95rem}
 
 <script>
 (function(){
+  // Source: f.mp3, stored next to this HTML file.
+  var musicToggle=document.getElementById('musicToggle');
+  var ambientAudio=new Audio('f.mp3');
+  ambientAudio.loop=true;
+  ambientAudio.preload='auto';
+  ambientAudio.volume=.35;
+  var playing=false;
+
+  function setMusic(nextPlaying){
+    playing=nextPlaying;
+    if(playing){
+      ambientAudio.play().catch(function(){playing=false;updateMusicIcon();});
+    }else{
+      ambientAudio.pause();
+    }
+    updateMusicIcon();
+  }
+
+  function updateMusicIcon(){
+    musicToggle.setAttribute('aria-pressed',String(playing));
+    musicToggle.setAttribute('aria-label',playing?'Pause soothing background music':'Play soothing background music');
+    musicToggle.title=playing?'Pause soothing background music':'Play soothing background music';
+    musicToggle.innerHTML=playing
+      ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5l4.5 4V5Z"/><path d="M16 9.5a4 4 0 0 1 0 5"/><path d="M18.5 7a7 7 0 0 1 0 10"/></svg>'
+      :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5l4.5 4V5Z"/><path d="M16.5 16.5 21 12"/><path d="M21 16.5 16.5 12"/></svg>';
+  }
+
+  musicToggle.addEventListener('click',function(){setMusic(!playing)});
+
   // Tabs
   var tabs=[].slice.call(document.querySelectorAll('[role=tab]'));
   var confettiCanvas=document.getElementById('confetti');
